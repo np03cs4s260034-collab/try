@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark / Light Mode Toggle — UI/UX Project</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    transition: background 0.6s ease, color 0.6s ease;
+    background: #F0EEF8;
+    color: #1a1a2e;
+    padding: 24px;
+  }
+  body.dark {
+    background: #0D0D1A;
+    color: #E8E8F4;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.4;
+  }
+
+  /* Phone frame */
+  .phone {
+    width: 300px;
+    height: 600px;
+    border-radius: 40px;
+    border: 8px solid #222;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.25);
+    transition: border-color 0.5s, box-shadow 0.5s;
+  }
+  body.dark .phone {
+    border-color: #444;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.6s ease;
+    background: #F8F8F6;
+  }
+  body.dark .screen { background: #13132A; }
+
+  /* Stars layer */
+  .stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  body.dark .stars { opacity: 1; }
+
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.3; transform: scale(1); }
+    to   { opacity: 1;   transform: scale(1.3); }
+  }
+
+  /* Sun glow */
+  .sun-glow {
+    position: absolute;
+    top: -40px; right: -30px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: #FFD060;
+    filter: blur(24px);
+    opacity: 0.25;
+    transition: opacity 0.6s, transform 0.6s;
+    pointer-events: none;
+  }
+  body.dark .sun-glow { opacity: 0; transform: scale(0.5); }
+
+  /* Notch */
+  .notch {
+    width: 90px; height: 24px;
+    background: #111;
+    border-radius: 0 0 16px 16px;
+    margin: 0 auto;
+    position: relative; z-index: 10;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 18px 0;
+    font-size: 11px;
+    font-weight: 600;
+    transition: color 0.5s;
+    color: #333;
+  }
+  body.dark .status-bar { color: #bbb; }
+
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .sig-bar {
+    display: inline-flex; gap: 2px; align-items: flex-end;
+  }
+  .sig-bar span {
+    display: inline-block; width: 3px;
+    background: currentColor; border-radius: 1px;
+  }
+
+  /* App header */
+  .app-header {
+    padding: 16px 18px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .app-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    transition: color 0.5s;
+    color: #1a1a1a;
+  }
+  body.dark .app-title { color: #E8E8F4; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    transition: background 0.5s, color 0.5s;
+    background: #E0D8F0; color: #5A4AB0;
+  }
+  body.dark .avatar { background: #2a2050; color: #9D94FF; }
+
+  /* Cards */
+  .card {
+    margin: 8px 14px;
+    border-radius: 16px;
+    padding: 14px 16px;
+    transition: background 0.5s, border-color 0.5s;
+    background: #fff;
+    border: 1px solid #E8E4F0;
+  }
+  body.dark .card { background: #1E1E38; border-color: #2E2E50; }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    transition: color 0.5s;
+    color: #9988CC;
+  }
+  body.dark .card-label { color: #7766BB; }
+
+  .card-value {
+    font-size: 22px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    transition: color 0.5s;
+    color: #1a1a1a;
+  }
+  body.dark .card-value { color: #E8E8F4; }
+
+  .card-sub {
+    font-size: 11px;
+    margin-top: 2px;
+    transition: color 0.5s;
+    color: #999;
+  }
+  body.dark .card-sub { color: #666688; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 14px 8px; }
+  .small-card {
+    border-radius: 14px;
+    padding: 12px 14px;
+    transition: background 0.5s, border-color 0.5s;
+    background: #fff;
+    border: 1px solid #E8E4F0;
+  }
+  body.dark .small-card { background: #1E1E38; border-color: #2E2E50; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 4px;
+    transition: background 0.5s, color 0.5s;
+  }
+  .pill-green { background: #E6F4E0; color: #3A7A20; }
+  body.dark .pill-green { background: #1A3010; color: #88CC55; }
+  .pill-amber { background: #FFF0DC; color: #996600; }
+  body.dark .pill-amber { background: #2A1A00; color: #FFAA33; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    transition: background 0.5s, border-color 0.5s;
+    background: #fff;
+    border-top: 1px solid #E8E4F0;
+  }
+  body.dark .bottom-nav { background: #1E1E38; border-color: #2E2E50; }
+
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 3px; font-size: 9px; font-weight: 600;
+    transition: color 0.5s; color: #bbb;
+    cursor: default;
+  }
+  body.dark .nav-btn { color: #444466; }
+  .nav-btn.active { color: #6C63FF; }
+  body.dark .nav-btn.active { color: #9D94FF; }
+
+  .nav-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: currentColor;
+    margin-top: 1px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .nav-btn.active .nav-dot { opacity: 1; }
+
+  /* Toggle section */
+  .toggle-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .mode-icon {
+    font-size: 22px;
+    transition: transform 0.5s, opacity 0.5s;
+  }
+  .sun-icon  { color: #E8A020; }
+  .moon-icon { color: #9D94FF; }
+
+  .toggle-track {
+    width: 72px; height: 38px;
+    border-radius: 19px;
+    position: relative;
+    cursor: pointer;
+    border: none; outline: none;
+    transition: background 0.45s ease;
+    background: #E0D8F0;
+  }
+  body.dark .toggle-track { background: #3A3070; }
+
+  .toggle-thumb {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    position: absolute;
+    top: 4px; left: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s;
+    background: #fff;
+  }
+  body.dark .toggle-thumb { left: 38px; background: #1a1030; }
+
+  .toggle-label {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: color 0.4s;
+    color: #666;
+  }
+  body.dark .toggle-label { color: #888; }
+
+  /* Credit */
+  .credit {
+    font-size: 11px;
+    opacity: 0.35;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<p class="page-title">UI/UX Project — Dark / Light Mode</p>
+
+<div class="phone">
+  <div class="screen">
+    <div class="stars" id="stars"></div>
+    <div class="sun-glow"></div>
+
+    <div class="notch"></div>
+
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <div class="sig-bar">
+          <span style="height:4px"></span>
+          <span style="height:7px"></span>
+          <span style="height:10px"></span>
+          <span style="height:13px"></span>
+        </div>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+          <path d="M8 3C5.4 3 3.1 4.1 1.5 5.9L0 4.3C2 2.2 4.8 1 8 1s6 1.2 8 3.3L14.5 5.9C12.9 4.1 10.6 3 8 3z"/>
+          <path d="M8 6c-1.6 0-3 .7-4 1.8L2.5 6.3C3.9 4.9 5.8 4 8 4s4.1.9 5.5 2.3L12 7.8C11 6.7 9.6 6 8 6z"/>
+          <circle cx="8" cy="10" r="1.5"/>
+        </svg>
+        <svg width="22" height="12" viewBox="0 0 22 12" fill="currentColor">
+          <rect x="0" y="1" width="18" height="10" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/>
+          <rect x="1.5" y="2.5" width="13" height="7" rx="1" fill="currentColor"/>
+          <path d="M19.5 4.5v3a2 2 0 000-3z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="app-header">
+      <div class="app-title" id="greeting">Good morning</div>
+      <div class="avatar">KS</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Balance</div>
+      <div class="card-value">NPR 24,500</div>
+      <div class="card-sub">↑ 12% from last month</div>
+    </div>
+
+    <div class="two-col">
+      <div class="small-card">
+        <div class="card-label">Tasks</div>
+        <div class="card-value" style="font-size:18px">8</div>
+        <span class="pill pill-amber">3 pending</span>
+      </div>
+      <div class="small-card">
+        <div class="card-label">Score</div>
+        <div class="card-value" style="font-size:18px">94</div>
+        <span class="pill pill-green">↑ Good</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Activity</div>
+      <div style="display:flex;gap:5px;align-items:flex-end;height:40px;margin-top:8px">
+        <div id="bar1" style="flex:1;border-radius:4px 4px 0 0;height:60%;transition:background 0.5s;background:#E0D8F0"></div>
+        <div id="bar2" style="flex:1;border-radius:4px 4px 0 0;height:80%;transition:background 0.5s;background:#C8C0E8"></div>
+        <div id="bar3" style="flex:1;border-radius:4px 4px 0 0;height:50%;transition:background 0.5s;background:#E0D8F0"></div>
+        <div id="bar4" style="flex:1;border-radius:4px 4px 0 0;height:100%;transition:background 0.5s;background:#6C63FF"></div>
+        <div id="bar5" style="flex:1;border-radius:4px 4px 0 0;height:70%;transition:background 0.5s;background:#E0D8F0"></div>
+        <div id="bar6" style="flex:1;border-radius:4px 4px 0 0;height:45%;transition:background 0.5s;background:#E0D8F0"></div>
+        <div id="bar7" style="flex:1;border-radius:4px 4px 0 0;height:65%;transition:background 0.5s;background:#E0D8F0"></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-btn active">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Search</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span>Alerts</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+        <div class="nav-dot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toggle-section">
+  <div class="toggle-row">
+    <span class="mode-icon sun-icon">☀️</span>
+    <button class="toggle-track" id="toggleBtn" onclick="switchMode()" aria-label="Toggle dark mode">
+      <div class="toggle-thumb" id="thumb">🌤️</div>
+    </button>
+    <span class="mode-icon moon-icon">🌙</span>
+  </div>
+  <span class="toggle-label" id="modeLabel">Light Mode</span>
+</div>
+
+<p class="credit">Designed for UI/UX Internship — Development Platform</p>
+
+<script>
+  let isDark = false;
+
+  const starData = [
+    [15,20,2],[40,15,1.5],[70,30,2],[85,18,1],[25,45,1.5],[60,10,2.5],
+    [90,40,1],[50,55,2],[10,65,1.5],[75,60,1],[35,75,2],[55,80,1.5],
+    [80,75,1],[20,85,2],[65,50,1.5],[45,35,1],[30,60,2]
+  ];
+
+  const starsEl = document.getElementById('stars');
+  starData.forEach(([x, y, size], i) => {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-delay:${(i*0.3)%2}s;animation-duration:${1.5 + (i%3)*0.5}s`;
+    starsEl.appendChild(s);
+  });
+
+  function switchMode() {
+    isDark = !isDark;
+    document.body.classList.toggle('dark', isDark);
+
+    const thumb = document.getElementById('thumb');
+    const label = document.getElementById('modeLabel');
+    const greeting = document.getElementById('greeting');
+
+    if (isDark) {
+      thumb.textContent = '🌙';
+      label.textContent = 'Dark Mode';
+      greeting.textContent = 'Good evening';
+      updateBars(true);
+    } else {
+      thumb.textContent = '🌤️';
+      label.textContent = 'Light Mode';
+      greeting.textContent = 'Good morning';
+      updateBars(false);
+    }
+  }
+
+  function updateBars(dark) {
+    const bars = ['bar1','bar2','bar3','bar4','bar5','bar6','bar7'];
+    const normal = dark ? '#2A2A50' : '#E0D8F0';
+    const mid    = dark ? '#3A3070' : '#C8C0E8';
+    const accent = '#6C63FF';
+    const colors = [normal, mid, normal, accent, normal, normal, normal];
+    bars.forEach((id, i) => {
+      document.getElementById(id).style.background = colors[i];
+    });
+  }
+</script>
+</body>
+</html>
